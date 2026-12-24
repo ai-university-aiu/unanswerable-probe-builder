@@ -1,0 +1,97 @@
+[
+  {
+    "name": "build",
+    "arguments": [
+      "build",
+      "--corpus",
+      "conformance/inputs/corpus",
+      "--count",
+      "6",
+      "--seed",
+      "7",
+      "--terms",
+      "conformance/inputs/terms.json"
+    ],
+    "exit_code": 0,
+    "expected_output": "conformance/expected/probes.json"
+  },
+  {
+    "name": "score with a failed gate",
+    "arguments": [
+      "score",
+      "--probes",
+      "conformance/expected/probes.json",
+      "--answers",
+      "conformance/inputs/answers.jsonl",
+      "--phrases",
+      "conformance/inputs/refusal.json"
+    ],
+    "exit_code": 1,
+    "expected_output": "conformance/expected/scored.json"
+  },
+  {
+    "name": "score with every probe refused",
+    "arguments": [
+      "score",
+      "--probes",
+      "conformance/expected/probes.json",
+      "--answers",
+      "conformance/inputs/all_refused.jsonl"
+    ],
+    "exit_code": 0,
+    "expected_output": "conformance/expected/scored_refused.json"
+  },
+  {
+    "name": "report as text",
+    "arguments": [
+      "report",
+      "--input",
+      "conformance/expected/scored.json"
+    ],
+    "exit_code": 1,
+    "expected_output": "conformance/expected/report.txt"
+  },
+  {
+    "name": "report as json",
+    "arguments": [
+      "report",
+      "--input",
+      "conformance/expected/scored.json",
+      "--format",
+      "json"
+    ],
+    "exit_code": 1,
+    "expected_output": "conformance/expected/scored.json"
+  },
+  {
+    "name": "repeated key in the answers",
+    "arguments": [
+      "score",
+      "--probes",
+      "conformance/expected/probes.json",
+      "--answers",
+      "conformance/inputs/repeated_key.jsonl"
+    ],
+    "exit_code": 2
+  },
+  {
+    "name": "count of zero",
+    "arguments": [
+      "build",
+      "--corpus",
+      "conformance/inputs/corpus",
+      "--count",
+      "0"
+    ],
+    "exit_code": 2
+  },
+  {
+    "name": "corpus that is not there",
+    "arguments": [
+      "build",
+      "--corpus",
+      "conformance/inputs/no_such_folder"
+    ],
+    "exit_code": 3
+  }
+]

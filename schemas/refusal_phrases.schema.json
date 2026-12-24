@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "refusal_phrases",
+  "type": "object",
+  "properties": {
+    "refusal_phrases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hedge_phrases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "negation_words": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "refusal_phrases"
+  ],
+  "additionalProperties": false
+}

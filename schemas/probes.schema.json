@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "probes",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "tool": {
+      "type": "string"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "requested_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "built_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "shortfall_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "normalization_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "corpus": {
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skipped_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "index_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "documents",
+        "skipped_files",
+        "index_digest"
+      ],
+      "additionalProperties": false
+    },
+    "probes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "absent_term",
+              "near_miss"
+            ]
+          },
+          "question": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "proof": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(number|words):"
+            },
+            "minItems": 1
+          },
+          "source_file": {
+            "type": "string"
+          },
+          "source_sentence": {
+            "type": "string"
+          },
+          "value_kind": {
+            "enum": [
+              "number",
+              "calendar_word",
+              "name"
+            ]
+          },
+          "original_value": {
+            "type": "string"
+          },
+          "mutated_value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "question",
+          "reason",
+          "proof"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "tool",
+    "tool_version",
+    "seed",
+    "requested_count",
+    "built_count",
+    "shortfall_reason",
+    "normalization_rules",
+    "corpus",
+    "probes"
+  ],
+  "additionalProperties": false
+}

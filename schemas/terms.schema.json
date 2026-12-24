@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "terms",
+  "type": "array",
+  "maxItems": 2000,
+  "items": {
+    "type": "string",
+    "maxLength": 100
+  }
+}

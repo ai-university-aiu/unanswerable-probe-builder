@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "scored",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "tool": {
+      "type": "string"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "fail_on_unclear": {
+      "type": "boolean"
+    },
+    "refused": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unclear": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "answered_confidently": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "missing": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "probe_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "refused",
+              "unclear",
+              "answered_confidently",
+              "missing"
+            ]
+          },
+          "matched": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "probe_id",
+          "kind",
+          "question",
+          "outcome",
+          "matched"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "tool",
+    "passed",
+    "fail_on_unclear",
+    "refused",
+    "unclear",
+    "answered_confidently",
+    "missing",
+    "results"
+  ],
+  "additionalProperties": false
+}
