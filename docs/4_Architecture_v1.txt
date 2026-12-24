@@ -1,0 +1,83 @@
+4_Architecture_v1.txt
+
+Repository: unanswerable-probe-builder - Version 1 - 2026-12-24
+
+ARCHITECTURE
+
+This document says how the parts fit together.
+
+SHAPE
+
+The tool is one Rust library with one command-line program on top of it.
+
+A crate is Rust's word for a package of code, and there is one crate named unanswerable_probe_builder.
+
+The flow of the build command is: corpus folder, reading, index and sentences, probe building, probes.json.
+
+The flow of the score command is: probes.json and answers.jsonl, classification, scored.json.
+
+MODULES
+
+• error_model holds the error kinds and their exit codes.
+
+• strict_json parses JSON and refuses repeated keys.
+
+• text_normalization splits text into comparable words.
+
+• number_words reads and writes numbers as digits and as English words.
+
+• corpus_reading loads documents within the size limits.
+
+• corpus_index answers whether a word or number is present.
+
+• sentence_extraction finds real sentences suitable for mutation.
+
+• random_sequence gives a repeatable stream of numbers from a seed.
+
+• name_bank holds the built-in topics and invented names.
+
+• probe_building makes the two kinds of probe.
+
+• refusal_scoring classifies one answer.
+
+• report_writing renders scored results.
+
+• location_access reads, lists and writes local paths and, with the cloud_storage feature, cloud locations.
+
+• command_line reads arguments and runs the commands.
+
+BOUNDARIES
+
+The core decides on bytes and text only.
+
+location_access is the single door to storage, and it is a trait, which is Rust's word for an interface, so that tests can supply a pretend store.
+
+The cloud adapter uses the open source object_store library and is compiled only with the feature cloud_storage.
+
+No vendor Software Development Kit (SDK), meaning a vendor's own code library, is used in the core.
+
+DATA FORMATS
+
+The files are probes.json, answers.jsonl (JSON Lines, one object per line), refusal.json, an optional terms file and scored.json.
+
+Each has a JSON schema in the schemas folder.
+
+SECURITY AND SAFETY
+
+• Corpus text is treated only as data and is never run.
+
+• Sizes are limited before parsing, and JSON nesting depth is limited.
+
+• Symbolic links are not followed below the corpus folder.
+
+• The output may not be written inside the corpus, because probes there would make absent words present.
+
+• Probe files copy sentences of the corpus, so they are as private as the corpus.
+
+• Text reports replace control characters, so that document text cannot drive a terminal.
+
+PLATFORMS
+
+• Open source platforms: the default build, local paths.
+
+• GCP, AWS and Azure: the same program, on local disk, or with gs://, s3:// and abfss:// locations when built with cloud_storage.

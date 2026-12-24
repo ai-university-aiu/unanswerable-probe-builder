@@ -1,0 +1,21 @@
+6_Completion_v1.txt
+
+Repository: unanswerable-probe-builder - Version 1 - 2026-12-24
+
+COMPLETION
+
+NOTHING IS BUILT YET
+
+On the date of this version there is no code, no test, no schema, no repository and no paper.
+
+No platform has been tested.
+
+WHAT COMPLETE MEANS
+
+• The three commands work as the Specification says.
+
+• All gates named in the Refinement document pass.
+
+• A compatibility matrix states what was tested on which platform.
+
+• The README, the schemas, the conformance cases and the paper exist.

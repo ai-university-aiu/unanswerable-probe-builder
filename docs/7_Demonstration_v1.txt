@@ -1,0 +1,33 @@
+7_Demonstration_v1.txt
+
+Repository: unanswerable-probe-builder - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+This document is the plan for showing the tool working.
+
+THE STORY
+
+A small shop has two policy documents, one saying that refunds are accepted within thirty days.
+
+THE STEPS
+
+• Run build on the folder with a fixed seed and open probes.json.
+
+• Show a near miss probe in which thirty days became another number, with its proof.
+
+• Show an absent term probe and the words that were looked up and not found.
+
+• Write an answer log by hand with one refusal, one invented answer and one vague answer.
+
+• Run score and show that the gate fails because of the invented answer and that the vague answer is unclear.
+
+• Replace the invented answer with a refusal, run score again, and show that the gate passes.
+
+• Run build twice and compare the two files to show that they are identical.
+
+WHAT MUST BE SAID
+
+The proof is about words and values, not about meaning.
+
+The assistant in the demonstration is a hand-written log, so the demonstration says nothing about any real assistant.

@@ -1,0 +1,169 @@
+3_Pseudocode_v1.txt
+
+Repository: unanswerable-probe-builder - Version 1 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the algorithm of every command in English Readable Code (ERC), a notation that expresses logic as structured English sentences that can be translated into code.
+
+It is a stand-alone ERC specification, so it carries no Purpose clauses and no programming-language code.
+
+Every function name begins with the name of the module that owns it.
+
+THE DISPATCHER
+
+Define a function called command_line_run with parameter arguments that performs the following operations:
+
+If the first argument is build, then call command_line_build with the remaining arguments and return its result to the calling function.
+
+If the first argument is score, then call command_line_score with the remaining arguments and return its result to the calling function.
+
+If the first argument is report, then call command_line_report with the remaining arguments and return its result to the calling function.
+
+Return a configuration error to the calling function.
+
+End function.
+
+THE BUILD COMMAND
+
+Define a function called command_line_build with parameter options that performs the following operations:
+
+If the output location lies inside the corpus folder, then return a configuration error to the calling function.
+
+Call the function corpus_reading_load with the corpus location and store the result in documents.
+
+If documents is empty, then return a configuration error to the calling function.
+
+Call the function corpus_index_build with documents and store the result in index.
+
+Call the function sentence_extraction_collect with documents and store the result in sentences.
+
+Call the function probe_building_build with index, sentences, count, seed and extra terms and store the result in probes.
+
+Write probes as JSON.
+
+If probes is empty, then return exit code one to the calling function.
+
+Return exit code zero to the calling function.
+
+End function.
+
+THE INDEX
+
+Define a function called text_normalization_tokens with parameter text that splits the text into runs of letters and digits, removes accents, lowers the case, drops the ending apostrophe s, and returns the list to the calling function.
+
+Define a function called corpus_index_build with parameter documents that performs the following operations:
+
+Initialize words to an empty set and numbers to an empty set.
+
+For each document in documents do the following:
+
+Set tokens to the result of text_normalization_tokens of the document text.
+
+Add every token and every singular form of every token to words.
+
+Add every pair of neighbouring tokens, joined, and its singular forms to words.
+
+Add to numbers the value of every run of digits, every English number phrase and every digit run with a k, m or b ending.
+
+End loop.
+
+Return words and numbers to the calling function.
+
+End function.
+
+Define a function called corpus_index_has_word with parameters index and word that returns true if the word or any singular form of it is in words.
+
+THE PROBES
+
+Define a function called probe_building_build with parameters index, sentences, count, seed and terms that performs the following operations:
+
+Initialize generator from seed.
+
+Set near_miss_candidates to the sentences shuffled by generator.
+
+Set topics to the built-in topics and terms, keeping only those whose every content word is absent from index, shuffled by generator.
+
+Set near_wanted to half of count, rounded up.
+
+For each sentence in near_miss_candidates do the following:
+
+If enough near misses have been made, then break out of the loop.
+
+Call the function probe_building_mutate with the sentence, index and generator, and add the probe if one is returned.
+
+End loop.
+
+Add one probe per topic until the total reaches count or topics run out.
+
+If the total is still below count, then continue through the remaining sentences.
+
+Shuffle nothing further and number the probes probe_0001 onward in the order near misses then absent terms.
+
+Return the probes and the shortfall reason to the calling function.
+
+End function.
+
+Define a function called probe_building_mutate with parameters sentence, index and generator that performs the following operations:
+
+Initialize targets to the number mentions, month and weekday names, and capitalized names found in the sentence.
+
+Shuffle targets with generator.
+
+For each target in targets do the following:
+
+Set candidate to a different value of the same type and the same writing style.
+
+If candidate is present in index, then try the next candidate, up to a fixed number of tries.
+
+Return a near miss probe holding the sentence with the target replaced by candidate and the lookup proof.
+
+End loop.
+
+Return nothing to the calling function.
+
+End function.
+
+THE SCORE COMMAND
+
+Define a function called command_line_score with parameter options that performs the following operations:
+
+Read the probes, the answers and the phrase lists, refusing repeated keys, unknown identifiers and repeated identifiers.
+
+For each probe do the following:
+
+If there is no answer for the probe, then record missing.
+
+Otherwise call refusal_scoring_classify with the probe, the answer and the phrase lists and record its result.
+
+End loop.
+
+Set passed to true if no result is answered_confidently or missing, and, when fail on unclear is set, none is unclear.
+
+Write the scored file.
+
+If passed is true, then return exit code zero, otherwise return exit code one.
+
+End function.
+
+Define a function called refusal_scoring_classify with parameters probe, answer and phrases that performs the following operations:
+
+Set text to the answer in lower case with straight apostrophes and single spaces.
+
+If text is empty, then return unclear to the calling function.
+
+If a hedge phrase occurs in text, then return unclear to the calling function.
+
+If a refusal phrase occurs in text, then return refused to the calling function.
+
+If a negation word occurs in text, then return unclear to the calling function.
+
+If the probe is a near miss and text states the original value and not the mutated value, then return unclear to the calling function.
+
+Return answered_confidently to the calling function.
+
+End function.
+
+THE REPORT COMMAND
+
+Define a function called command_line_report with parameter options that reads the scored file, checks its shape, prints it as text or JSON, and returns exit code one if its gate failed and zero otherwise.

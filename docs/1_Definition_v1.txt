@@ -1,0 +1,143 @@
+1_Definition_v1.txt
+
+Repository: unanswerable-probe-builder - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document says what unanswerable_probe_builder is, what it is not, and why it is worth building.
+
+It is also the Vision Document of the tool.
+
+THE CONCEPT
+
+unanswerable_probe_builder is a small command-line program that reads a folder of documents and writes test questions that those documents cannot answer, together with a recorded proof of why.
+
+A grounded assistant is an assistant that is meant to answer only from the documents it was given.
+
+A probe is one test question with the reason it is unanswerable.
+
+A corpus is the folder of documents.
+
+THE PROBLEM
+
+A grounded assistant should say "I do not know" when its documents do not contain the answer, instead of inventing one.
+
+People usually test this with a few easy questions written by hand.
+
+A question such as "What is the capital of Mars?" is refused by almost any assistant, so the team concludes the assistant is honest.
+
+The real risk is a question that looks answerable, such as a real policy sentence with the refund window changed from thirty to forty-five days.
+
+Learners who build a Retrieval Augmented Generation (RAG) project, which means an assistant that fetches passages and then writes an answer, and small teams without a test set feel this pain.
+
+THE NAMED GAP
+
+No free tool that was found builds, from the user's own folder of documents and without calling any model, questions whose words, numbers or names are proved absent from that folder by index lookup.
+
+The tool builds only this gap, plus the thin scoring step needed to read the answers back.
+
+WHAT IT DOES
+
+• It builds a term index of the corpus, which is a list of every word and number found in every document.
+
+• It writes absent term probes, which are templated questions about topics whose words occur in no document.
+
+• It writes near miss probes, which take a real sentence of the corpus and change one number, date word or name to a value that occurs in no document.
+
+• It scores an answer log supplied by the user by matching editable phrase lists, with the outcomes refused, unclear and answered confidently.
+
+WHAT IT IS NOT
+
+• It does not call a model, and it does not run the assistant.
+
+• It does not judge whether an answer is correct or well written.
+
+• It does not prove that the meaning of a probe is absent, only that its words or values are absent.
+
+• It does not generate paraphrased or multi-step questions.
+
+• It is not a general evaluation framework.
+
+GUIDING PRINCIPLES
+
+• A proof is only as strong as the lookup, so the lookup errs toward calling a thing present.
+
+• The same corpus and the same seed give byte-for-byte the same probes.
+
+• An answer the tool cannot read confidently is called unclear, never passed.
+
+• The tool says plainly how many probes it could build.
+
+SUCCESS MEASURES
+
+• Every near miss value and every absent topic word is absent from the index, checked by tests with random inputs.
+
+• Two runs with the same inputs give identical files.
+
+• A scored log fails the gate when any probe was answered confidently.
+
+RELATIONSHIP TO THE OTHER TOOLS
+
+There is no overlap with the other tools of the family, and no code is shared with them.
+
+SOURCE OF THE IDEA
+
+One independent source raised it: a reader of a study text that asks learners to write at least five test questions, including one the assistant should not be able to answer.
+
+PRIOR-ART RECORD
+
+The first pass recorded in the proposals document ran two searches and opened five pages.
+
+The recheck for this document was made on 2026-12-24.
+
+Searches of the recheck
+
+• "generate unanswerable out-of-corpus questions for RAG evaluation without an LLM, open source tool"
+
+• "RAG refusal test set generator entity swap number mutation deterministic near-miss unanswerable questions CLI"
+
+• "hallucination abstention testing tool for retrieval assistant "I don't know" answer log scoring refusal phrases github"
+
+• "RefusalBench CRUMQs unanswerable query generation benchmark github selective refusal grounded language models"
+
+• "github synthetic unanswerable questions from your own documents template based "no model" RAG refusal gate pytest tool 2026"
+
+• "rule-based unanswerable question augmentation entity and number swap tool pip package SQuAD 2.0 style generator github"
+
+• "deepeval OR promptfoo refusal assertion is-refusal check no LLM, RAG synthesizer unanswerable questions 2026"
+
+Pages opened in the recheck
+
+• https://github.com/govtech-responsibleai/KnowOrNot - a library that builds out-of-knowledge-base tests from documents, set up with a language model and an embedding model, licence shown as Creative Commons Attribution 4.0, commit date not shown.
+
+• https://arxiv.org/html/2505.13545v2 - the paper of that library: a model extracts facts, writes the questions and judges abstention. The first 100000 characters were read.
+
+• https://github.com/SalesforceAIResearch/Unanswerability_RAGE - Apache-2.0, generation set to a hosted model with a key, commit date not shown.
+
+• https://github.com/aashiqmuhamed/refusalbench - Apache-2.0 code, generation and checking by several models, commit date not shown.
+
+• https://github.com/uds-lsv/unanswerable-question-generation - AGPL-3.0, entity and antonym swaps on files in the SQuAD 2.0 question-answering dataset format, used to make training data, with no proof of absence from a corpus shown on the page, commit date not shown.
+
+• https://github.com/ATHUL-B/RAG/pull/39 - a set of 24 near miss questions checked against one project's own filings, which is data and not a tool.
+
+• https://www.promptfoo.dev/docs/configuration/expected-outputs/deterministic/ - an is-refusal assertion that detects refusals by matching patterns.
+
+• https://github.com/promptfoo/promptfoo - MIT licence, release date not shown on the page.
+
+Claims not read on a page
+
+• The behaviour of other projects that appeared only in search results, including gss-18/abstain-rag, Ghon4/rag-refusal-gate, ELOQ, CRUMQs and DeepEval, is UNVERIFIED.
+
+Verdict
+
+The verdict is PARTIAL.
+
+No existing tool found covers the named gap.
+
+The scoring of refusals without a model is already covered in part by the is-refusal assertion of promptfoo.
+
+For that reason the scoring step here is kept thin and is not presented as new on its own.
+
+What it adds is only the link to probe identifiers, the near miss correction rule, the unclear outcome, editable phrase lists and a single pass or fail gate.
+
+Offering the generator to promptfoo or to another project instead remains open to the Owner.
