@@ -1,0 +1,26 @@
+[package]
+name = "unanswerable_probe_builder"
+version = "0.1.0"
+edition = "2024"
+description = "Builds test questions that a folder of documents provably cannot answer and scores refusals without a model."
+license = "Apache-2.0"
+repository = "https://github.com/ai-university-aiu/unanswerable-probe-builder"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+unicode-normalization = "0.1"
+futures = { version = "0.3", default-features = false, features = ["std"], optional = true }
+object_store = { version = "0.13", default-features = false, features = ["aws", "gcp", "azure"], optional = true }
+tokio = { version = "1", features = ["rt"], optional = true }
+
+[dev-dependencies]
+jsonschema = { version = "0.67", default-features = false }
+proptest = "1"
+object_store = { version = "0.13", default-features = false, features = ["aws", "gcp", "azure"] }
+tokio = { version = "1", features = ["rt-multi-thread", "rt", "net", "time"] }
+
+[features]
+cloud_storage = ["dep:object_store", "dep:tokio", "dep:futures"]

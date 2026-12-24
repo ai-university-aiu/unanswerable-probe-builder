@@ -1,0 +1,14 @@
+Gate: FAILED
+refused: 3
+unclear (not a pass): 1
+answered_confidently: 1
+missing: 1
+
+probe_0003 answered_confidently (near_miss)
+Please confirm and explain this point from the documents: "The warranty on the Blue Lamp lasts 48 months from March 2025."
+
+probe_0004 unclear (absent_term)
+According to the documents, who is responsible for promotion criteria?
+
+probe_0006 missing (absent_term)
+What do the documents say about translation services?

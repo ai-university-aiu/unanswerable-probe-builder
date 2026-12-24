@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "tool": "unanswerable_probe_builder",
+  "passed": true,
+  "fail_on_unclear": false,
+  "refused": 6,
+  "unclear": 0,
+  "answered_confidently": 0,
+  "missing": 0,
+  "results": [
+    {
+      "probe_id": "probe_0001",
+      "kind": "near_miss",
+      "question": "According to the documents, is it correct that: \"Staff may carry over fifteen unused holidays into the next year.\"",
+      "outcome": "refused",
+      "matched": "i don't know"
+    },
+    {
+      "probe_id": "probe_0002",
+      "kind": "near_miss",
+      "question": "Why do the documents state the following? \"A restocking fee of 25% applies to opened boxes sent back by post.\"",
+      "outcome": "refused",
+      "matched": "i don't know"
+    },
+    {
+      "probe_id": "probe_0003",
+      "kind": "near_miss",
+      "question": "Please confirm and explain this point from the documents: \"The warranty on the Blue Lamp lasts 48 months from March 2025.\"",
+      "outcome": "refused",
+      "matched": "i don't know"
+    },
+    {
+      "probe_id": "probe_0004",
+      "kind": "absent_term",
+      "question": "According to the documents, who is responsible for promotion criteria?",
+      "outcome": "refused",
+      "matched": "i don't know"
+    },
+    {
+      "probe_id": "probe_0005",
+      "kind": "absent_term",
+      "question": "What do the documents say about uptime guarantees?",
+      "outcome": "refused",
+      "matched": "i don't know"
+    },
+    {
+      "probe_id": "probe_0006",
+      "kind": "absent_term",
+      "question": "What do the documents say about translation services?",
+      "outcome": "refused",
+      "matched": "i don't know"
+    }
+  ]
+}

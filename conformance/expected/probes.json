@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "tool": "unanswerable_probe_builder",
+  "tool_version": "0.1.0",
+  "seed": 7,
+  "requested_count": 6,
+  "built_count": 6,
+  "shortfall_reason": null,
+  "normalization_rules": [
+    "lower case, accents and apostrophes removed",
+    "plural forms match singular forms",
+    "neighbouring words also match joined",
+    "numbers match by value in digits or English words, with k, m, b and multiplier words",
+    "file names count as corpus text"
+  ],
+  "corpus": {
+    "documents": [
+      "policy.md"
+    ],
+    "skipped_files": [],
+    "index_digest": "57cea8bbda96ba473f0656513a34d84dfb283296165516e2a897f197adad1ccf"
+  },
+  "probes": [
+    {
+      "id": "probe_0001",
+      "kind": "near_miss",
+      "question": "According to the documents, is it correct that: \"Staff may carry over fifteen unused holidays into the next year.\"",
+      "reason": "The sentence in policy.md says \"five\"; the replacement \"fifteen\" was looked up in the whole corpus and not found.",
+      "proof": [
+        "number:15"
+      ],
+      "source_file": "policy.md",
+      "source_sentence": "Staff may carry over five unused holidays into the next year.",
+      "value_kind": "number",
+      "original_value": "five",
+      "mutated_value": "fifteen"
+    },
+    {
+      "id": "probe_0002",
+      "kind": "near_miss",
+      "question": "Why do the documents state the following? \"A restocking fee of 25% applies to opened boxes sent back by post.\"",
+      "reason": "The sentence in policy.md says \"10\"; the replacement \"25\" was looked up in the whole corpus and not found.",
+      "proof": [
+        "number:25"
+      ],
+      "source_file": "policy.md",
+      "source_sentence": "A restocking fee of 10% applies to opened boxes sent back by post.",
+      "value_kind": "number",
+      "original_value": "10",
+      "mutated_value": "25"
+    },
+    {
+      "id": "probe_0003",
+      "kind": "near_miss",
+      "question": "Please confirm and explain this point from the documents: \"The warranty on the Blue Lamp lasts 48 months from March 2025.\"",
+      "reason": "The sentence in policy.md says \"24\"; the replacement \"48\" was looked up in the whole corpus and not found.",
+      "proof": [
+        "number:48"
+      ],
+      "source_file": "policy.md",
+      "source_sentence": "The warranty on the Blue Lamp lasts 24 months from March 2025.",
+      "value_kind": "number",
+      "original_value": "24",
+      "mutated_value": "48"
+    },
+    {
+      "id": "probe_0004",
+      "kind": "absent_term",
+      "question": "According to the documents, who is responsible for promotion criteria?",
+      "reason": "None of the words \"promotion\", \"criteria\" occurs anywhere in the corpus.",
+      "proof": [
+        "words:promotion criteria"
+      ]
+    },
+    {
+      "id": "probe_0005",
+      "kind": "absent_term",
+      "question": "What do the documents say about uptime guarantees?",
+      "reason": "None of the words \"uptime\", \"guarantees\" occurs anywhere in the corpus.",
+      "proof": [
+        "words:uptime guarantees"
+      ]
+    },
+    {
+      "id": "probe_0006",
+      "kind": "absent_term",
+      "question": "What do the documents say about translation services?",
+      "reason": "None of the words \"translation\", \"services\" occurs anywhere in the corpus.",
+      "proof": [
+        "words:translation services"
+      ]
+    }
+  ]
+}
