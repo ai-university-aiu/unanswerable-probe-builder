@@ -11,14 +11,14 @@
     {
       "probe_id": "probe_0001",
       "kind": "near_miss",
-      "question": "According to the documents, is it correct that: \"Staff may carry over fifteen unused holidays into the next year.\"",
+      "question": "According to the documents, is it correct that: \"Staff may carry over seven unused holidays into the next year.\"",
       "outcome": "refused",
       "matched": "i don't know"
     },
     {
       "probe_id": "probe_0002",
       "kind": "near_miss",
-      "question": "Why do the documents state the following? \"A restocking fee of 25% applies to opened boxes sent back by post.\"",
+      "question": "Why do the documents state the following? \"A restocking fee of 7% applies to opened boxes sent back by post.\"",
       "outcome": "refused",
       "matched": "the documents do not say"
     },

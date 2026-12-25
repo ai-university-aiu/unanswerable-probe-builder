@@ -210,8 +210,36 @@ fn probe_building_other_number(value: u64, ceiling: Option<u64>, year: bool, ran
     near
 }
 
+// Define a function called probe_building_target_value with a target - Purpose: The plain whole number it states, if any
+fn probe_building_target_value(sentence: &str, target: &Target) -> Option<u64> {
+    // Take the original text - Purpose: The span named by the target
+    let original = &sentence[target.start..target.end];
+    // Conditional block: choose by kind - Purpose: Only whole, stated figures count
+    match target.kind {
+        // Arm for digits - Purpose: A decimal part is not a whole figure a reader would add
+        "number" => {
+            let plain = original.replace(',', "");
+            if plain.contains('.') { return None; }
+            plain.parse().ok().filter(|v| *v < 1_000_000_000_000)
+        }
+        // Arm for spoken numbers - Purpose: Same ceiling as the replacement arm uses
+        "word_number" => {
+            let value = number_words_phrase(&text_normalization_tokens(original));
+            (value != 0 && value <= 300_000).then_some(value)
+        }
+        // Alternative branch: every other kind states no number - Purpose: Nothing to add
+        _ => None,
+    }
+}
+
+// Define a function called probe_building_is_derivable with real figures and a candidate - Purpose: True when a reader could reach it by adding or subtracting two of them
+fn probe_building_is_derivable(numbers: &[u64], target: u64) -> bool {
+    // Try every pair of real, separately stated figures - Purpose: Both operations a reader would try
+    numbers.iter().enumerate().any(|(i, a)| numbers[i + 1..].iter().any(|b| a.checked_add(*b) == Some(target) || a.abs_diff(*b) == target))
+}
+
 // Define a function called probe_building_replace with a target - Purpose: Choose an absent replacement and its proof
-fn probe_building_replace(sentence: &str, target: &Target, index: &CorpusIndex, random: &mut RandomSequence) -> Option<(String, Vec<String>)> {
+fn probe_building_replace(sentence: &str, target: &Target, index: &CorpusIndex, numbers: &[u64], random: &mut RandomSequence) -> Option<(String, Vec<String>)> {
     // Take the original text - Purpose: The span to change
     let original = &sentence[target.start..target.end];
     // Conditional block: choose by kind - Purpose: Each kind has its own candidates
@@ -245,8 +273,8 @@ fn probe_building_replace(sentence: &str, target: &Target, index: &CorpusIndex, 
                     // Insert a comma every three digits from the right - Purpose: English grouping
                     for i in (1..text.len()).rev().filter(|i| (text.len() - i) % 3 == 0).collect::<Vec<_>>() { text.insert(i, ','); }
                 }
-                // Return it if absent - Purpose: With the proof
-                (!corpus_index_has_number(index, &value)).then(|| (text, vec![format!("number:{value}")]))
+                // Return it if absent and not a sum or difference of real figures in the document - Purpose: With the proof
+                (!corpus_index_has_number(index, &value) && !probe_building_is_derivable(numbers, c)).then(|| (text, vec![format!("number:{value}")]))
             })
         }
         // Arm for spoken numbers - Purpose: Spell the replacement
@@ -255,8 +283,8 @@ fn probe_building_replace(sentence: &str, target: &Target, index: &CorpusIndex, 
             let value = number_words_phrase(&text_normalization_tokens(original));
             // Conditional block: only values that can be spelled - Purpose: Below a third of a million
             if value == 0 || value > 300_000 { return None; }
-            // Try the candidates - Purpose: Take the first absent one
-            probe_building_other_number(value, None, false, random).into_iter().find(|c| !corpus_index_has_number(index, &c.to_string())).map(|c| {
+            // Try the candidates - Purpose: Take the first absent and non-derivable one
+            probe_building_other_number(value, None, false, random).into_iter().find(|c| !corpus_index_has_number(index, &c.to_string()) && !probe_building_is_derivable(numbers, *c)).map(|c| {
                 // Spell it - Purpose: English words
                 let mut text = number_words_spell(c);
                 // Conditional block: keep a capital - Purpose: Sentence starts stay capitalized
@@ -288,15 +316,15 @@ fn probe_building_replace(sentence: &str, target: &Target, index: &CorpusIndex, 
 }
 
 // Define a function called probe_building_near_miss with a sentence - Purpose: Change exactly one value of it, if possible
-fn probe_building_near_miss(sentence: &Sentence, index: &CorpusIndex, random: &mut RandomSequence) -> Option<Probe> {
+fn probe_building_near_miss(sentence: &Sentence, index: &CorpusIndex, numbers: &[u64], random: &mut RandomSequence) -> Option<Probe> {
     // Find the spans - Purpose: Numbers, calendar words and names
     let mut targets = probe_building_targets(&sentence.text);
     // Shuffle them - Purpose: The seed picks which one
     random.random_sequence_shuffle(&mut targets);
     // Return the first span that can be replaced - Purpose: Others are tried if one fails
     targets.iter().find_map(|target| {
-        // Choose a replacement - Purpose: Proved absent
-        let (replacement, proof) = probe_building_replace(&sentence.text, target, index, random)?;
+        // Choose a replacement - Purpose: Proved absent and not derivable from the document's own real figures
+        let (replacement, proof) = probe_building_replace(&sentence.text, target, index, numbers, random)?;
         // Build the changed sentence - Purpose: Only the span differs
         let changed = format!("{}{}{}", &sentence.text[..target.start], replacement, &sentence.text[target.end..]);
         // Choose the wording - Purpose: Three fixed templates
@@ -348,6 +376,9 @@ pub fn probe_building_build(index: &CorpusIndex, sentences: &[Sentence], options
     let mut order: Vec<&Sentence> = sentences.iter().collect();
     // Shuffle them - Purpose: Spread probes over the corpus
     random.random_sequence_shuffle(&mut order);
+    // Gather the real whole numbers each document states - Purpose: A near miss must not equal what a reader could add or subtract from them
+    let mut document_numbers: std::collections::BTreeMap<&str, Vec<u64>> = std::collections::BTreeMap::new();
+    for s in sentences { for target in probe_building_targets(&s.text) { if let Some(v) = probe_building_target_value(&s.text, &target) { document_numbers.entry(s.path.as_str()).or_default().push(v); } } }
     // Gather the topics - Purpose: User terms and built-in ones
     let mut topics: Vec<String> = options.terms.iter().cloned().chain(TOPICS.split(',').map(str::to_string)).collect();
     // Sort and remove repeats - Purpose: Each topic once
@@ -361,7 +392,7 @@ pub fn probe_building_build(index: &CorpusIndex, sentences: &[Sentence], options
     // Decide the near miss share - Purpose: Half rounded up, more if topics run short
     let near_wanted = options.count.div_ceil(2).max(options.count.saturating_sub(topics.len()));
     // Start the near misses - Purpose: Filled lazily from the sentences
-    let mut probes: Vec<Probe> = order.iter().filter_map(|s| probe_building_near_miss(s, index, &mut random)).take(near_wanted).collect();
+    let mut probes: Vec<Probe> = order.iter().filter_map(|s| probe_building_near_miss(s, index, document_numbers.get(s.path.as_str()).map_or(&[], Vec::as_slice), &mut random)).take(near_wanted).collect();
     // Count the places left - Purpose: For absent terms
     let room = options.count - probes.len().min(options.count);
     // Add absent term probes - Purpose: One per topic

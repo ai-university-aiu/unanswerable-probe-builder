@@ -5,7 +5,9 @@ use common::{run, scratch, shop_corpus};
 // Import the index functions - Purpose: The absence proof rests on them
 use unanswerable_probe_builder::corpus_index::{corpus_index_build, corpus_index_has_number, corpus_index_has_topic, corpus_index_has_word};
 // Import number reading - Purpose: Words and digits must agree
-use unanswerable_probe_builder::number_words::{number_words_in_text, number_words_spell};
+use unanswerable_probe_builder::number_words::{number_words_in_text, number_words_phrase, number_words_spell};
+// Import the tokenizer - Purpose: A spelled replacement is read back the same way the tool reads it
+use unanswerable_probe_builder::text_normalization::text_normalization_tokens;
 // Import the scorer - Purpose: Classify single answers
 use unanswerable_probe_builder::refusal_scoring::{refusal_scoring_classify, refusal_scoring_default_phrases, AnswerOutcome};
 // Import the probe type - Purpose: Build probes by hand
@@ -372,4 +374,45 @@ fn a_share_below_one_stays_a_share() {
         // Require a share again - Purpose: A value above one is visibly false
         assert!(changed <= 1.0, "seed {seed}: {changed}");
     }
+}
+
+// Mark as a test - Purpose: Run by cargo test
+#[test]
+// A near miss must never equal what a reader can add or subtract from two real figures in the same document - Purpose: An independent review found a proof that was itself wrong
+fn a_near_miss_is_never_a_sum_or_difference_of_real_figures() {
+    // Build a document with two component figures and their stated total - Purpose: The reviewer's exact case
+    let text = "Team Alpha shipped 12 features in the spring release.\n\nTeam Beta shipped 18 features in the spring release.\n\nCombined, the two teams shipped 20 features in the spring release, the engineering office reported.\n".to_string();
+    // Index the document - Purpose: The absence proof needs it
+    let index = corpus_index_build(std::slice::from_ref(&text));
+    // Build the sentences - Purpose: One document, three real sentences
+    let sentences = sentence_extraction_collect(&[Document { path: "onboarding.md".to_string(), text: text.clone(), prose: text }]);
+    // Loop block: try many seeds - Purpose: Every candidate order is exercised
+    for seed in 0..40 {
+        // Build up to four probes - Purpose: Enough to reach every near miss the corpus offers
+        let built = probe_building_build(&index, &sentences, &BuildOptions { count: 4, seed, terms: Vec::new() });
+        // Loop block: check every near miss built - Purpose: None may be twelve, eighteen, twenty, thirty or two
+        for probe in built.probes.iter().filter(|p| p.kind == "near_miss" && p.value_kind.as_deref() == Some("number")) {
+            // Read the mutated value - Purpose: A plain digit string or a spelled replacement, read the same way the tool reads it
+            let text = probe.mutated_value.as_deref().unwrap();
+            let mutated: i128 = text.replace(',', "").parse().unwrap_or_else(|_| number_words_phrase(&text_normalization_tokens(text)).into());
+            // Assert it is none of the sums or differences a reader could reach - Purpose: Every pair of 12, 18 and 20 added or subtracted
+            assert!(![30, 32, 38, 6, 8, 2].contains(&mutated), "seed {seed}: {mutated}");
+        }
+    }
+}
+
+// Mark as a test - Purpose: Run by cargo test
+#[test]
+// A document with no second real figure still builds its near miss - Purpose: The derivability check must not starve a normal corpus
+fn a_lone_figure_still_gets_a_near_miss() {
+    // Build a document with exactly one real number - Purpose: Nothing for it to be derived from
+    let text = "The warranty on the Blue Lamp lasts 24 months from purchase.".to_string();
+    // Index the document - Purpose: The absence proof needs it
+    let index = corpus_index_build(std::slice::from_ref(&text));
+    // Build the sentences - Purpose: One document, one real sentence
+    let sentences = sentence_extraction_collect(&[Document { path: "warranty.md".to_string(), text: text.clone(), prose: text }]);
+    // Build one probe - Purpose: A near miss of the warranty length
+    let built = probe_building_build(&index, &sentences, &BuildOptions { count: 1, seed: 0, terms: Vec::new() });
+    // Require the near miss to still be built - Purpose: One real figure alone derives nothing
+    assert_eq!(built.probes[0].kind, "near_miss");
 }
