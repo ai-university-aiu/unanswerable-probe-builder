@@ -378,6 +378,27 @@ fn a_share_below_one_stays_a_share() {
 
 // Mark as a test - Purpose: Run by cargo test
 #[test]
+// Define a test of decimal percentages - Purpose: A third independent review found a percentage with a decimal point left uncapped
+fn a_decimal_percentage_stays_at_or_below_one_hundred() {
+    // Build one sentence holding one decimal percentage above ten - Purpose: The exact shape an independent review found uncapped
+    let text = "the approval rate was 87.5% last quarter across all regional offices.".to_string();
+    // Index the sentence - Purpose: The absence proof needs it
+    let index = corpus_index_build(std::slice::from_ref(&text));
+    // Loop block: try many seeds - Purpose: Every candidate order is exercised
+    for seed in 0..40 {
+        // Make the sentence list - Purpose: One source sentence
+        let sentences = [Sentence { path: "report.txt".to_string(), text: text.clone() }];
+        // Build one probe - Purpose: A near miss of the percentage
+        let built = probe_building_build(&index, &sentences, &BuildOptions { count: 1, seed, terms: Vec::new() });
+        // Read the changed value - Purpose: It must be present
+        let changed: f64 = built.probes[0].mutated_value.as_deref().expect("near miss").parse().expect("number");
+        // Require a percentage again - Purpose: A value above one hundred is physically impossible and proves nothing
+        assert!(changed <= 100.0, "seed {seed}: {changed}");
+    }
+}
+
+// Mark as a test - Purpose: Run by cargo test
+#[test]
 // A near miss must never equal what a reader can add or subtract from two real figures in the same document - Purpose: An independent review found a proof that was itself wrong
 fn a_near_miss_is_never_a_sum_or_difference_of_real_figures() {
     // Build a document with two component figures and their stated total - Purpose: The reviewer's exact case
