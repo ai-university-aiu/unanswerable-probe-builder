@@ -190,7 +190,7 @@ fn probe_building_targets(sentence: &str) -> Vec<Target> {
 }
 
 // Define a function called probe_building_other_number with a value - Purpose: Propose different whole numbers
-fn probe_building_other_number(value: u64, percent: bool, year: bool, random: &mut RandomSequence) -> Vec<u64> {
+fn probe_building_other_number(value: u64, ceiling: Option<u64>, year: bool, random: &mut RandomSequence) -> Vec<u64> {
     // Conditional block: years move by a few - Purpose: A far year looks silly
     let mut near: Vec<u64> = if year {
         // Offer one to seven years either side - Purpose: Plausible neighbours
@@ -204,8 +204,8 @@ fn probe_building_other_number(value: u64, percent: bool, year: bool, random: &m
     random.random_sequence_shuffle(&mut near);
     // Add small steps as a fallback - Purpose: Used when the plausible ones are present
     near.extend((1..=60).map(|d| value.saturating_add(d)));
-    // Keep different, positive values within percent bounds - Purpose: 150% would look wrong
-    near.retain(|c| *c != value && *c > 0 && (!percent || value > 100 || *c <= 100));
+    // Keep different, positive values within the ceiling - Purpose: 150% or a share of 1.8 would look wrong
+    near.retain(|c| *c != value && *c > 0 && ceiling.is_none_or(|most| *c <= most));
     // Return the candidates - Purpose: Tried in order
     near
 }
@@ -226,10 +226,14 @@ fn probe_building_replace(sentence: &str, target: &Target, index: &CorpusIndex, 
             let scaled: u64 = plain.replace('.', "").parse().ok().filter(|v| *v < 1_000_000_000_000)?;
             // Judge a percentage - Purpose: The sign follows the number
             let percent = sentence[target.end..].starts_with('%');
+            // Judge a share - Purpose: A number written as zero point something stays at or below one
+            let share = places > 0 && plain.starts_with("0.");
+            // Choose the ceiling - Purpose: One hundred for a percentage, one for a share, in scaled units
+            let ceiling = if percent { (scaled <= 100).then_some(100) } else if share { 10u64.checked_pow(places as u32) } else { None };
             // Judge a year - Purpose: Four plain digits in a normal range
             let year = original.len() == 4 && places == 0 && (1900..2100).contains(&scaled);
             // Try the candidates - Purpose: Take the first absent one
-            probe_building_other_number(scaled, percent, year, random).into_iter().find_map(|c| {
+            probe_building_other_number(scaled, ceiling, year, random).into_iter().find_map(|c| {
                 // Write the digits with leading zeros - Purpose: Enough for the decimal places
                 let mut text = format!("{c:0width$}", width = places + 1);
                 // Conditional block: restore the decimal point - Purpose: Same precision as before
@@ -252,7 +256,7 @@ fn probe_building_replace(sentence: &str, target: &Target, index: &CorpusIndex, 
             // Conditional block: only values that can be spelled - Purpose: Below a third of a million
             if value == 0 || value > 300_000 { return None; }
             // Try the candidates - Purpose: Take the first absent one
-            probe_building_other_number(value, false, false, random).into_iter().find(|c| !corpus_index_has_number(index, &c.to_string())).map(|c| {
+            probe_building_other_number(value, None, false, random).into_iter().find(|c| !corpus_index_has_number(index, &c.to_string())).map(|c| {
                 // Spell it - Purpose: English words
                 let mut text = number_words_spell(c);
                 // Conditional block: keep a capital - Purpose: Sentence starts stay capitalized

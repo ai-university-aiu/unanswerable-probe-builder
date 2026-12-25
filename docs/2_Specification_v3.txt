@@ -1,0 +1,171 @@
+2_Specification_v2.txt
+
+Repository: unanswerable-probe-builder - Version 3 - 2026-12-24
+
+What changed in version 3: a share is no longer changed into a value above one.
+
+SPECIFICATION
+
+This document defines what version 0.1.0 must do, and it is also the Product Requirements Document of the tool.
+
+Priorities use the MoSCoW scale: Must have, Should have, Could have, and Won't have this time.
+
+USERS AND STORIES
+
+• A learner wants probes for a capstone assistant, so that the refusal behaviour is tested by more than easy questions.
+
+• A small team wants a gate in continuous integration that fails when the assistant invents an answer.
+
+COMMANDS
+
+• unanswerable_probe_builder build --corpus <folder> --count 50 --seed 7 --output probes.json
+
+• unanswerable_probe_builder score --probes probes.json --answers answers.jsonl [--phrases refusal.json] [--output scored.json] [--fail_on_unclear]
+
+• unanswerable_probe_builder report --input scored.json [--format text or json]
+
+The option --count defaults to 50 and lies between 1 and 2000.
+
+The option --seed defaults to 0.
+
+The option --terms names an optional JSON file holding a list of extra topic phrases for absent term probes.
+
+The option --phrases is optional, and without it a built-in phrase list is used.
+
+Without --output, build and score print their JSON to standard output.
+
+EXIT CODES
+
+• 0 means success.
+
+• 1 means a finding or failed gate: a scored log with a confident answer or a missing answer, or a build that produced no probe.
+
+• 2 means a configuration or schema error, including a repeated key in JSON, an unknown or repeated probe identifier, or an output path inside the corpus.
+
+• 3 means an unreadable input or location.
+
+• 4 means an internal error.
+
+CORPUS REQUIREMENTS (Must have)
+
+• Files ending in .txt, .md, .markdown and .json are read, in sorted path order, from the folder and all folders below it.
+
+• Every other file, and every symbolic link, is listed as skipped, and a warning says that no proof covers them.
+
+• Hidden files are skipped without being listed.
+
+• Text must be UTF-8, the common text encoding, and a file that is not is refused with exit code 3.
+
+• A JSON document contributes all its keys, strings and numbers.
+
+• Limits: 8 mebibytes (MiB, 1048576 bytes) per file, 64 MiB in total and 10000 files.
+
+• A corpus with no readable document is refused with exit code 2.
+
+INDEX REQUIREMENTS (Must have)
+
+• Words are compared in lower case with accents removed and apostrophes handled.
+
+• Plural forms are compared with singular forms.
+
+• Two neighbouring words are also indexed joined together, so that "data base" covers "database".
+
+• Numbers written as digits and as English number words are compared by value, so that thirty and 30 are the same.
+
+• Every run of digits inside a longer token is indexed.
+
+• Thousands separators are removed, including a space before exactly three digits, and the endings k, m and b after digits are also indexed as thousands, millions and billions.
+
+• The rules applied are written into probes.json.
+
+PROBE REQUIREMENTS (Must have)
+
+• Each probe has an identifier, a kind (absent_term or near_miss), a question, a reason and a proof that lists the values looked up and not found.
+
+• A near miss probe also has the source file, the source sentence, the original value and the mutated value.
+
+• An absent term probe is built only when every content word of its topic is absent from the index.
+
+• A near miss mutation is used only when the new value is absent from the index in every form.
+
+• A percentage of at most one hundred stays at most one hundred, and a number written as zero point something stays at most one.
+
+• About half of the requested probes are near misses and the rest are absent terms, and a shortfall of one kind is filled by the other.
+
+• When fewer probes can be built than requested, the file records both numbers and the reason.
+
+• The same corpus, seed, count and terms give identical bytes.
+
+• In a name of several words the last word is kept, so only the invented part must be absent.
+
+• Sentences with no lower case letter, such as headings in capitals, are not mutated.
+
+• The output may not be inside the corpus, may not be a link that leads nowhere, and score may not write over one of its inputs.
+
+• The report command refuses a scored file whose gate disagrees with its results.
+
+SCORING REQUIREMENTS (Must have)
+
+• The answer log holds one JSON object per line with the fields probe_id and answer.
+
+• Version 2 changed the refusal rules below, because tests showed that courtesy was misread and that late refusals passed.
+
+• Apology openings such as "sorry, but" are ignored.
+
+• An answer with a refusal phrase and no hedge phrase is refused, unless it opens with an affirmation such as yes, or more than twelve words come before the phrase, or, for a near miss, another sentence states the mutated value without doubt; each of these is unclear.
+
+• An answer with a hedge phrase is unclear.
+
+• An answer with no refusal phrase but with a negation word, such as not or cannot, is unclear.
+
+• An empty answer is unclear.
+
+• For a near miss, an answer that states the original value and not the mutated value is unclear, because it may be correcting the false premise.
+
+• Every other answer is answered_confidently.
+
+• A probe without an answer is recorded as missing.
+
+• The gate fails when any probe is answered_confidently or missing, and with --fail_on_unclear also when any is unclear.
+
+• Unclear is never counted as a pass in the totals.
+
+• The scored file does not copy the answer text.
+
+NON-FUNCTIONAL REQUIREMENTS
+
+• Must have: Rust, Apache-2.0, no model call, and no network use in the default build.
+
+• Must have: the same results on open source platforms, Google Cloud Platform (GCP), Amazon Web Services (AWS) and Microsoft Azure.
+
+• Should have: an optional Cargo feature named cloud_storage, where a Cargo feature is a build-time switch, for gs://, s3:// and abfss:// locations.
+
+• Should have: a JSON schema for every file the tool reads or writes.
+
+• Could have: a later verify command that checks old probes against a changed corpus.
+
+• Won't have this time: languages other than English, document formats such as PDF or Word, client libraries, and a web service.
+
+ACCEPTANCE CRITERIA
+
+• Conformance cases in the repository give exit codes and output bytes that match exactly.
+
+• Property tests, which are tests run on many random inputs, never find a probe whose proved-absent value is in the index.
+
+ASSUMPTIONS AND DEPENDENCIES
+
+• The corpus is mainly English.
+
+• The user runs the assistant and records its answers.
+
+OPEN QUESTIONS FOR THE OWNER
+
+Each has a default that is used until the Owner decides.
+
+• Should the thin score command stay, given that promptfoo can also detect refusals? Default: keep it.
+
+• Should a near miss answer that corrects the premise count as a pass? Default: no, it is unclear.
+
+• Should unclear answers fail the gate? Default: no, unless --fail_on_unclear is given.
+
+• Should the built-in topic list grow? Default: keep it small and let users add --terms.

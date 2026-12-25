@@ -1,0 +1,95 @@
+Unanswerable Probe Builder: Test Questions With a Lookup Proof That the Documents Cannot Answer Them
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+Abstract
+
+A grounded assistant is one that is meant to answer only from a given set of documents.
+
+It should say that it does not know when the documents do not hold the answer.
+
+This paper announces unanswerable_probe_builder, a small open source command-line program that writes test questions whose key words or values are proved absent from the user's documents, and that scores refusals without calling a model.
+
+The Problem
+
+Hand written tests of refusal tend to be easy, such as a question about a subject that is obviously outside the documents.
+
+A harder test looks answerable, such as a real policy sentence with one number changed.
+
+Related Work
+
+Projects named UAEval4RAG, RefusalBench and KnowOrNot produce or judge unanswerable questions with the help of language models, according to their pages and, for KnowOrNot, its paper.
+
+A repository from Saarland University makes unanswerable questions by swapping entities and antonyms in question-answering data for model training.
+
+The promptfoo evaluation tool offers an is-refusal check that matches patterns in an answer, so model-free refusal detection is not new here.
+
+A search made on 2026-12-24 found no free tool that builds questions from the user's own documents without a model and records a lookup proof of absence.
+
+A search of this kind can miss work.
+
+Method
+
+The program indexes every word and number of the documents.
+
+Words are compared without case or accents, plural with singular, and neighbouring words also joined.
+
+Numbers are compared by value, whether written in digits or in English words.
+
+An absent term probe asks about a topic none of whose meaningful words is in the index.
+
+A near miss probe takes a real sentence and replaces one number, month, weekday or capitalized name with a value that is not in the index.
+
+A percentage stays at or below one hundred and a share written as zero point something stays at or below one, so that the false value is not visibly impossible.
+
+When a name has several words, its last word is kept and only the invented part is looked up.
+
+The choices follow a seed, so a run can be repeated byte for byte.
+
+How Answers Are Scored
+
+An answer is refused, unclear or answered confidently.
+
+A clean refusal phrase gives refused.
+
+Hedges, negations without a listed phrase, late refusals and possible corrections of a false premise give unclear, which is never counted as a pass.
+
+The gate fails on a confident answer or a missing answer, and on unclear answers when the user asks.
+
+What Was Built and Measured
+
+The program is written in Rust under the Apache-2.0 licence.
+
+On one Linux computer, 22 tests passed with default features, and 27 tests passed with all features and local storage emulators.
+
+The comment check covered 1293 lines of code and tests, with one closing line uncommented.
+
+A build of 50 probes over the seven design documents of the repository, as first committed, gave 25 near miss and 25 absent term probes.
+
+A build over one generated file of 7.5 million bytes took 7.3 seconds in a single run.
+
+Amazon and Azure storage addresses were exercised against emulators only.
+
+Google Cloud storage was exercised for reading against an emulator only, and no real cloud was used.
+
+No language model and no real assistant was tested, so this paper reports nothing about how often any assistant invents answers.
+
+No measurement was made of how hard the probes are compared with hand written questions.
+
+What the Tool Does Not Do
+
+The proof concerns words and values, not meaning, so a synonym or a change of units can make a probe answerable.
+
+The rule that finds names is crude, and on the project's own documents some near misses replaced ordinary capitalized words.
+
+In folders full of program names, many name based near misses only renamed a variable.
+
+The phrase rules are for English and can misread polite or unusual wording.
+
+The tool does not judge the quality of answers and does not run the assistant.
+
+Availability
+
+The source, the documents and the conformance cases are at https://github.com/ai-university-aiu/unanswerable-probe-builder.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

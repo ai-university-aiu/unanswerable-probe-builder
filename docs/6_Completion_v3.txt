@@ -1,0 +1,73 @@
+6_Completion_v2.txt
+
+Repository: unanswerable-probe-builder - Version 3 - 2026-12-24
+
+What changed in version 3: one defect repaired, new test counts, and findings from a trial on real folders.
+
+COMPLETION
+
+This document states what was built and measured for version 0.1.0.
+
+Everything was measured on one Linux computer with Rust 1.96.0.
+
+WHAT IS BUILT
+
+• The commands build, score and report.
+
+• Reading of text, markdown and JSON corpora, the term index, absent term and near miss probes, and phrase based scoring.
+
+• Five JSON schemas, a conformance suite of eight cases, and the optional feature cloud_storage.
+
+MEASURED RESULTS
+
+• cargo test with default features: 22 tests, all passed.
+
+• cargo test with all features and the storage emulators running: 27 tests, all passed.
+
+• cargo clippy over all targets, with and without all features: no warning.
+
+• Comment coverage check, run with a small script over source and tests: 1293 code lines, one closing line without a matching comment. The script checks that a comment with a Purpose clause sits above each line, not that the comment is good.
+
+• A build of 50 probes over the seven documents of this repository as first committed gave 25 near miss and 25 absent term probes.
+
+• A build over one generated file of 7.5 million bytes took 7.3 seconds and about 225000 kilobytes of memory, on one run.
+
+HOW THE TESTS WERE WRITTEN
+
+The first tests were seen to fail against empty functions before the code was written.
+
+Tests for defects found later were also seen to fail first.
+
+The conformance expected files were recorded from the program's own output after reading them, so they guard against change and are not independent evidence.
+
+The schema test and the conformance test were seen to fail before the schema and case files existed.
+
+COMPATIBILITY MATRIX
+
+• Open source platforms, local folders: tested on Linux only.
+
+• Amazon S3 addresses: corpus, probes, answers and results tested against the emulator moto; real AWS not tested.
+
+• Azure addresses: the same flow tested against the emulator Azurite through its blob endpoint; real Azure not tested.
+
+• Google Cloud addresses: reading a corpus tested against the emulator fake-gcs-server; that emulator refuses the upload, so only the failing write was tested; real Google Cloud writes are untested.
+
+• macOS and Windows: not tested. Two tests use Unix symbolic links.
+
+KNOWN LIMITS AND NOT FIXED
+
+• A proof is lexical: a synonym, a verb form such as parked for parking, a fraction such as half, or a unit change such as six weeks for 42 days is not detected.
+
+• Name detection treats any capitalized word inside a sentence as a possible name, so some near misses replace ordinary words such as Specification and are weak probes.
+
+• In a trial on several real local folders, every probe word or value checked was absent as claimed, but on folders full of program names many name based near misses only renamed a variable and were not useful. Capitalized words that follow a label and a colon are also taken for names.
+
+• A folder over 64 MiB of readable text is refused, so a very large documentation folder must be split.
+
+• Small numbers that are common in the corpus can be replaced by odd values such as seventeen.
+
+• Scoring is a set of phrase rules for English and can misread answers.
+
+• Files of other formats, such as PDF, are not read, and proofs do not cover them.
+
+• There are no client libraries and no web service.
