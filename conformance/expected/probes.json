@@ -24,30 +24,30 @@
     {
       "id": "probe_0001",
       "kind": "near_miss",
-      "question": "According to the documents, is it correct that: \"Staff may carry over fifteen unused holidays into the next year.\"",
-      "reason": "The sentence in policy.md says \"five\"; the replacement \"fifteen\" was looked up in the whole corpus and not found.",
+      "question": "According to the documents, is it correct that: \"Staff may carry over seven unused holidays into the next year.\"",
+      "reason": "The sentence in policy.md says \"five\"; the replacement \"seven\" was looked up in the whole corpus and not found.",
       "proof": [
-        "number:15"
+        "number:7"
       ],
       "source_file": "policy.md",
       "source_sentence": "Staff may carry over five unused holidays into the next year.",
       "value_kind": "number",
       "original_value": "five",
-      "mutated_value": "fifteen"
+      "mutated_value": "seven"
     },
     {
       "id": "probe_0002",
       "kind": "near_miss",
-      "question": "Why do the documents state the following? \"A restocking fee of 25% applies to opened boxes sent back by post.\"",
-      "reason": "The sentence in policy.md says \"10\"; the replacement \"25\" was looked up in the whole corpus and not found.",
+      "question": "Why do the documents state the following? \"A restocking fee of 7% applies to opened boxes sent back by post.\"",
+      "reason": "The sentence in policy.md says \"10\"; the replacement \"7\" was looked up in the whole corpus and not found.",
       "proof": [
-        "number:25"
+        "number:7"
       ],
       "source_file": "policy.md",
       "source_sentence": "A restocking fee of 10% applies to opened boxes sent back by post.",
       "value_kind": "number",
       "original_value": "10",
-      "mutated_value": "25"
+      "mutated_value": "7"
     },
     {
       "id": "probe_0003",
