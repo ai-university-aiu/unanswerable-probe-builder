@@ -11,7 +11,7 @@ A question such as "What is the capital of Mars?" is refused by almost any assis
 ## What it does
 
 * **build** reads a folder of text, markdown and JSON files and writes two kinds of probe:
-  * `near_miss`: a real sentence with one number, month, weekday or name changed to a value found nowhere in the folder (a longer name keeps its last word, so "Harbor Street" becomes an invented name plus "Street");
+  * `near_miss`: a real sentence with one number, month, weekday or name changed to a value found nowhere in the folder, keeping percentages at or below 100 and shares such as 0.8 at or below 1 (a longer name keeps its last word, so "Harbor Street" becomes an invented name plus "Street");
   * `absent_term`: a templated question about a topic whose words appear nowhere in the folder.
 * **score** reads your assistant's answers and marks each `refused`, `unclear` or `answered_confidently` by editable phrase rules.
 * **report** prints the result.
@@ -58,7 +58,8 @@ File shapes are in [schemas](schemas/); recorded examples are in [conformance](c
 ## Limits
 
 * Proofs are about words and numbers, not meaning. Synonyms, verb forms and unit changes are not detected.
-* Name detection is a simple rule, so some near misses are weak. Review the probes before relying on them.
+* Name detection is a simple rule, so some near misses are weak, especially in documents full of program names. Review the probes before relying on them.
+* A folder over 64 MiB of readable text is refused.
 * Scoring is phrase matching in English and can misread answers. It does not judge quality.
 * It does not run your assistant.
 

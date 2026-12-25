@@ -1,0 +1,75 @@
+5_Refinement_v2.txt
+
+Repository: unanswerable-probe-builder - Version 3 - 2026-12-24
+
+REFINEMENT
+
+This document says how the code is tested and improved.
+
+TEST-DRIVEN DEVELOPMENT
+
+Test-driven development means writing a failing test first and then the code that makes it pass.
+
+Both schools are used.
+
+• London School tests replace a neighbour with a pretend object and check the conversation between parts, for example a pretend store behind location_access.
+
+• Chicago School tests use the real parts and check the results, for example building probes from a small real corpus.
+
+• Property tests run many random inputs.
+
+• Conformance tests compare exit codes and output bytes with recorded cases.
+
+EDGE CASES TO COVER
+
+• Thirty in words in the corpus and 30 in a mutation candidate.
+
+• Plurals, accents, hyphens and joined words.
+
+• A sentence with no number and no name.
+
+• A corpus too small for the requested count.
+
+• A repeated key in every JSON input.
+
+• An unexpected refusal wording, which must not be passed.
+
+• An answer that corrects a near miss premise.
+
+• A file that is too large or is not UTF-8.
+
+• An output path inside the corpus.
+
+KNOWN RISKS
+
+• Phrase matching can misread polite wording, which is why the lists are editable and unclear exists.
+
+• A thing absent as words may be present as meaning, for example through a synonym.
+
+• Sentence and name detection are simple rules for English and will miss some targets.
+
+WHAT REFINEMENT CHANGED
+
+• A polite refusal with "but" was scored unclear, and a refusal after a confident statement was scored refused.
+
+• A space used as a thousands separator hid a number from the index.
+
+• Very long runs of digits or number words made indexing extremely slow.
+
+• Symbolic links in the corpus were ignored silently.
+
+• A dangling link or a second spelling of an Azure address could place the output inside the corpus.
+
+• Underscores inside names were removed from source sentences, and headings in capitals were mutated.
+
+• A share such as a value below one could be doubled into a value above one, which is visibly false.
+
+Each was first written as a failing test and then repaired.
+
+GATES
+
+• All tests pass with default features and with all features.
+
+• The clippy checker, which is Rust's standard style and mistake checker, reports no warning.
+
+• Every line of Rust carries its English Readable Code comment with a Purpose clause.

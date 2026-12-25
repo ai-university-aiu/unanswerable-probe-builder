@@ -9,7 +9,9 @@ use unanswerable_probe_builder::number_words::{number_words_in_text, number_word
 // Import the scorer - Purpose: Classify single answers
 use unanswerable_probe_builder::refusal_scoring::{refusal_scoring_classify, refusal_scoring_default_phrases, AnswerOutcome};
 // Import the probe type - Purpose: Build probes by hand
-use unanswerable_probe_builder::probe_building::Probe;
+use unanswerable_probe_builder::probe_building::{probe_building_build, BuildOptions, Probe};
+// Import the sentence type - Purpose: Build a source sentence by hand
+use unanswerable_probe_builder::sentence_extraction::Sentence;
 // Import JSON values - Purpose: Read the written files
 use serde_json::Value;
 
@@ -350,3 +352,24 @@ fn sentences_keep_identifiers_and_skip_capital_headings() {
 use unanswerable_probe_builder::sentence_extraction::sentence_extraction_collect;
 // Import the document type - Purpose: Built by hand
 use unanswerable_probe_builder::corpus_reading::Document;
+
+// Mark as a test - Purpose: Run by cargo test
+#[test]
+// Define a test of shares - Purpose: A share written below one must not be changed into a value above one
+fn a_share_below_one_stays_a_share() {
+    // Build one sentence holding one share - Purpose: The only value that can change
+    let text = "the model was right with a share of 0.873 on the held set.".to_string();
+    // Index the sentence - Purpose: The absence proof needs it
+    let index = corpus_index_build(std::slice::from_ref(&text));
+    // Loop block: try many seeds - Purpose: Every candidate order is exercised
+    for seed in 0..40 {
+        // Make the sentence list - Purpose: One source sentence
+        let sentences = [Sentence { path: "report.txt".to_string(), text: text.clone() }];
+        // Build one probe - Purpose: A near miss of the share
+        let built = probe_building_build(&index, &sentences, &BuildOptions { count: 1, seed, terms: Vec::new() });
+        // Read the changed value - Purpose: It must be present
+        let changed: f64 = built.probes[0].mutated_value.as_deref().expect("near miss").parse().expect("number");
+        // Require a share again - Purpose: A value above one is visibly false
+        assert!(changed <= 1.0, "seed {seed}: {changed}");
+    }
+}
