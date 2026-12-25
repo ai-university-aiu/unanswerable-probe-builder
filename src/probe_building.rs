@@ -257,7 +257,7 @@ fn probe_building_replace(sentence: &str, target: &Target, index: &CorpusIndex, 
             // Judge a share - Purpose: A number written as zero point something stays at or below one
             let share = places > 0 && plain.starts_with("0.");
             // Choose the ceiling - Purpose: One hundred for a percentage, one for a share, in scaled units
-            let ceiling = if percent { (scaled <= 100).then_some(100) } else if share { 10u64.checked_pow(places as u32) } else { None };
+            let ceiling = if percent { 10u64.checked_pow(places as u32).and_then(|scale| scale.checked_mul(100)).filter(|&limit| scaled <= limit) } else if share { 10u64.checked_pow(places as u32) } else { None };
             // Judge a year - Purpose: Four plain digits in a normal range
             let year = original.len() == 4 && places == 0 && (1900..2100).contains(&scaled);
             // Try the candidates - Purpose: Take the first absent one
